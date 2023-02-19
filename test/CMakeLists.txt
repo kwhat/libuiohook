@@ -87,6 +87,7 @@ if(WIN32)
     add_executable(windows_wheel_test
         windows/wheel_test.c
         "${PROJECT_SOURCE_DIR}/src/windows/dispatch_event.c"
+        "${PROJECT_SOURCE_DIR}/src/windows/monitor_helper.c"
         "${PROJECT_SOURCE_DIR}/src/windows/post_event.c"
         "${PROJECT_SOURCE_DIR}/src/windows/keycode_helper.c"
         "${PROJECT_SOURCE_DIR}/src/wheel_helper.c"

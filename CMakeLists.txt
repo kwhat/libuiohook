@@ -332,6 +332,7 @@ elseif(WIN32)
         "src/windows/input_helper.c"
         "src/windows/input_hook.c"
         "src/windows/keycode_helper.c"
+        "src/windows/monitor_helper.c"
         "src/windows/post_event.c"
         "src/windows/system_properties.c"
         "src/windows/unicode_helper.c"

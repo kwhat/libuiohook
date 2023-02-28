@@ -196,8 +196,6 @@ static int map_mouse_event(uiohook_event * const event, INPUT * const input) {
                 return status;
             }
 
-            input->mi.dwFlags |= MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
-
             // Move to the requested position before posting the button event.
             uiohook_event move = *event;
             move.type = EVENT_MOUSE_MOVED;

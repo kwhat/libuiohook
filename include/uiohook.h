@@ -463,6 +463,7 @@ typedef void (*dispatcher_t)(uiohook_event * const, void *);
 #define MASK_CAPS_LOCK                           (1U << 14)
 #define MASK_SCROLL_LOCK                         (1U << 15)
 
+#define MASK_TOUCHED                             (1U << 29)
 #define MASK_EMULATED                            (1U << 30)
 #define MASK_CONSUMED                            (1U << 31)
 /* End Virtual Modifier Masks */

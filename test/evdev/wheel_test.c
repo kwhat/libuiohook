@@ -67,11 +67,11 @@ int main(void) {
     mock_desktop_reset();
     hook_set_dispatch_proc(capture, NULL);
     struct input_event native = { 0 };
-    dispatch_mouse_wheel(&native, 3, WHEEL_VERTICAL_DIRECTION);
+    dispatch_mouse_wheel(&native, 3, WHEEL_VERTICAL_DIRECTION, 0);
     TEST_ASSERT(captured.data.wheel.rotation == 360 && captured.data.wheel.delta == 120);
     TEST_ASSERT(hook_post_event(&captured) == UIOHOOK_SUCCESS);
     TEST_ASSERT(movement == 3 && last_code == REL_WHEEL);
-    dispatch_mouse_wheel(&native, -2, WHEEL_HORIZONTAL_DIRECTION);
+    dispatch_mouse_wheel(&native, -2, WHEEL_HORIZONTAL_DIRECTION, 0);
     TEST_ASSERT(hook_post_event(&captured) == UIOHOOK_SUCCESS);
     TEST_ASSERT(movement == 1 && last_code == REL_HWHEEL);
 

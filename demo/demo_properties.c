@@ -61,6 +61,7 @@ int main() {
             monitors[i].width, monitors[i].height,
             monitors[i].x, monitors[i].y);
     }
+    free(monitors);
     logger(LOG_LEVEL_INFO, "\n");
 
     // Retrieves the keyboard auto repeat rate.

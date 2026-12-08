@@ -16,8 +16,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include <stdlib.h>
+#include <limits.h>
 #include <stdbool.h>
+#include <stdlib.h>
 #include <uiohook.h>
 
 #include "logger.h"
@@ -46,8 +47,7 @@ static int tracked_x = 0, tracked_y = 0;
 
 // Cached pointer bounding box (inclusive) derived from the monitor layout.
 static bool bounds_valid = false;
-static int bounds_min_x = 0, bounds_min_y = 0;
-static int bounds_max_x = 0, bounds_max_y = 0;
+static struct desktop_bounds pointer_bounds;
 
 static int clamp_int(int value, int lo, int hi) {
     if (value < lo) { return lo; }
@@ -55,38 +55,44 @@ static int clamp_int(int value, int lo, int hi) {
     return value;
 }
 
-// Recompute the pointer bounding box across all monitors from the current layout.
-static void refresh_pointer_bounds() {
+bool query_desktop_bounds(struct desktop_bounds *bounds) {
     unsigned char count = 0;
     screen_data *screens = hook_create_screen_info(&count);
+    if (screens == NULL) {
+        return false;
+    }
 
-    if (screens != NULL && count > 0) {
-        int min_x = screens[0].x;
-        int min_y = screens[0].y;
-        int max_x = screens[0].x + screens[0].width;
-        int max_y = screens[0].y + screens[0].height;
-
-        for (unsigned char i = 1; i < count; i++) {
-            if (screens[i].x < min_x) { min_x = screens[i].x; }
-            if (screens[i].y < min_y) { min_y = screens[i].y; }
-            if (screens[i].x + screens[i].width  > max_x) { max_x = screens[i].x + screens[i].width;  }
-            if (screens[i].y + screens[i].height > max_y) { max_y = screens[i].y + screens[i].height; }
+    struct desktop_bounds layout = {
+        .min_x = INT_MAX, .min_y = INT_MAX,
+        .max_x = INT_MIN, .max_y = INT_MIN
+    };
+    for (unsigned char i = 0; i < count; i++) {
+        screen_data screen = screens[i];
+        if (screen.width == 0 || screen.height == 0) {
+            continue;
         }
-
-        bounds_min_x = min_x;
-        bounds_min_y = min_y;
-        bounds_max_x = max_x - 1; // last addressable pixel
-        bounds_max_y = max_y - 1;
-        bounds_valid = true;
-    } else {
-        bounds_valid = false;
-        logger(LOG_LEVEL_WARN, "%s [%u]: Unable to determine display bounds for pointer tracking!\n",
-                __FUNCTION__, __LINE__);
+        int right = screen.x + screen.width - 1;
+        int bottom = screen.y + screen.height - 1;
+        if (screen.x < layout.min_x) {
+            layout.min_x = screen.x;
+        }
+        if (screen.y < layout.min_y) {
+            layout.min_y = screen.y;
+        }
+        if (right > layout.max_x) {
+            layout.max_x = right;
+        }
+        if (bottom > layout.max_y) {
+            layout.max_y = bottom;
+        }
     }
+    free(screens);
 
-    if (screens != NULL) {
-        free(screens);
+    if (layout.min_x > layout.max_x || layout.min_y > layout.max_y) {
+        return false;
     }
+    *bounds = layout;
+    return true;
 }
 
 // Query the current absolute pointer position.  Used only to seed the self-tracker at
@@ -133,14 +139,18 @@ int query_pointer_position(int16_t *x, int16_t *y) {
 // to the top-left corner if the pointer position cannot be queried.
 // TODO Replace the fallback with a uinput corner-slam so the real cursor matches on startup.
 void init_pointer_tracking() {
-    refresh_pointer_bounds();
+    bounds_valid = query_desktop_bounds(&pointer_bounds);
+    if (!bounds_valid) {
+        logger(LOG_LEVEL_WARN, "%s [%u]: Unable to determine display bounds for pointer tracking!\n",
+                __FUNCTION__, __LINE__);
+    }
 
     int16_t seed_x, seed_y;
     if (query_pointer_position(&seed_x, &seed_y) == UIOHOOK_SUCCESS) {
         set_pointer_position(seed_x, seed_y);
     } else {
-        tracked_x = bounds_min_x;
-        tracked_y = bounds_min_y;
+        tracked_x = pointer_bounds.min_x;
+        tracked_y = pointer_bounds.min_y;
     }
 }
 
@@ -150,8 +160,8 @@ void track_pointer_delta(int dx, int dy) {
     tracked_y += dy;
 
     if (bounds_valid) {
-        tracked_x = clamp_int(tracked_x, bounds_min_x, bounds_max_x);
-        tracked_y = clamp_int(tracked_y, bounds_min_y, bounds_max_y);
+        tracked_x = clamp_int(tracked_x, pointer_bounds.min_x, pointer_bounds.max_x);
+        tracked_y = clamp_int(tracked_y, pointer_bounds.min_y, pointer_bounds.max_y);
     }
 }
 
@@ -161,8 +171,8 @@ void set_pointer_position(int16_t x, int16_t y) {
     tracked_y = y;
 
     if (bounds_valid) {
-        tracked_x = clamp_int(tracked_x, bounds_min_x, bounds_max_x);
-        tracked_y = clamp_int(tracked_y, bounds_min_y, bounds_max_y);
+        tracked_x = clamp_int(tracked_x, pointer_bounds.min_x, pointer_bounds.max_x);
+        tracked_y = clamp_int(tracked_y, pointer_bounds.min_y, pointer_bounds.max_y);
     }
 }
 

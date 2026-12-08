@@ -92,6 +92,11 @@ with fractional counts carried between frames. Deltas saturate at the public
 `int16_t` limits. Press, release, and click events have zero deltas. The hook
 demos print both absolute coordinates and relative motion.
 
+Posted absolute moves and drags are mapped from the bounds of the entire desktop,
+including monitors with negative origins, to the virtual device's fixed axes.
+The layout is checked at most once per monotonic second during posting. The
+desktop's virtual-device mapping determines the final cursor position.
+
 For a hardware smoke test, run `build/demo_hook` with the required device access.
 Check movement, tap and physical clicks, dragging, both scroll directions, event
 consumption in your callback, and normal touchpad operation after stopping the hook.

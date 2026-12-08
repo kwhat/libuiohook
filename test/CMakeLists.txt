@@ -87,6 +87,7 @@ if(WIN32)
     add_executable(windows_wheel_test
         windows/wheel_test.c
         "${PROJECT_SOURCE_DIR}/src/windows/dispatch_event.c"
+        "${PROJECT_SOURCE_DIR}/src/windows/monitor_helper.c"
         "${PROJECT_SOURCE_DIR}/src/windows/post_event.c"
         "${PROJECT_SOURCE_DIR}/src/windows/keycode_helper.c"
         "${PROJECT_SOURCE_DIR}/src/wheel_helper.c"
@@ -160,7 +161,7 @@ if(UNIX AND NOT APPLE)
     )
     configure_unit_test(post_event_test)
     target_include_directories(post_event_test PRIVATE ${EVDEV_INCLUDE_DIRS})
-    target_link_libraries(post_event_test evdev_test_backend ${EVDEV_LDFLAGS})
+    target_link_libraries(post_event_test evdev_test_backend ${EVDEV_LDFLAGS} "${CMAKE_THREAD_LIBS_INIT}")
     add_test(NAME evdev.post_event COMMAND post_event_test)
     set_tests_properties(evdev.post_event PROPERTIES LABELS "unit;evdev")
     add_executable(evdev_wheel_test
@@ -170,7 +171,7 @@ if(UNIX AND NOT APPLE)
     )
     configure_unit_test(evdev_wheel_test)
     target_include_directories(evdev_wheel_test PRIVATE ${EVDEV_INCLUDE_DIRS})
-    target_link_libraries(evdev_wheel_test evdev_test_backend ${EVDEV_LDFLAGS})
+    target_link_libraries(evdev_wheel_test evdev_test_backend ${EVDEV_LDFLAGS} "${CMAKE_THREAD_LIBS_INIT}")
     add_test(NAME evdev.wheel COMMAND evdev_wheel_test)
     set_tests_properties(evdev.wheel PROPERTIES LABELS "unit;evdev")
 

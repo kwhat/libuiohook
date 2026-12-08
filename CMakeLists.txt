@@ -131,6 +131,8 @@ if(UNIX AND NOT APPLE)
     target_include_directories(uiohook PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/evdev")
 
     find_package(PkgConfig REQUIRED)
+    find_package(Threads REQUIRED)
+    target_link_libraries(uiohook "${CMAKE_THREAD_LIBS_INIT}")
 
     pkg_check_modules(EVDEV REQUIRED libevdev)
     target_include_directories(uiohook PRIVATE "${EVDEV_INCLUDE_DIRS}")
@@ -332,6 +334,7 @@ elseif(WIN32)
         "src/windows/input_helper.c"
         "src/windows/input_hook.c"
         "src/windows/keycode_helper.c"
+        "src/windows/monitor_helper.c"
         "src/windows/post_event.c"
         "src/windows/system_properties.c"
         "src/windows/unicode_helper.c"

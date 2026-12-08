@@ -513,7 +513,7 @@ extern "C" {
     UIOHOOK_API int hook_stop();
 
     /* Return a heap-allocated array of monitor descriptions and write its length to count; the
-     * caller must free the array. Return NULL if no array can be created. */
+     * caller must release the array with free(). Return NULL if no array can be created. */
     UIOHOOK_API screen_data* hook_create_screen_info(unsigned char *count);
 
     /* Return the keyboard auto-repeat rate setting in platform-specific units, or -1 if

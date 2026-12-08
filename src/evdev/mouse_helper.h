@@ -22,6 +22,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* Inclusive bounds of the monitor layout in desktop coordinates. */
+struct desktop_bounds {
+    int min_x, min_y;
+    int max_x, max_y;
+};
+
+/* Query the current monitor layout. On failure, leave bounds unchanged. */
+extern bool query_desktop_bounds(struct desktop_bounds *bounds);
+
 /* Query the absolute pointer position through Wayland, falling back to X11; write x/y and return
  * UIOHOOK_SUCCESS on success, otherwise an error code. */
 extern int query_pointer_position(int16_t *x, int16_t *y);

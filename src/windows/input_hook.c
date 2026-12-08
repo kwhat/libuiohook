@@ -230,10 +230,8 @@ LRESULT CALLBACK mouse_hook_event_proc(int nCode, WPARAM wParam, LPARAM lParam) 
 }
 
 
-static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    switch (message)
-    {
+static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
+    switch (message) {
         case WM_DESTROY:
             PostQuitMessage(0);
             break;
@@ -246,8 +244,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
     return 0;
 }
 
-static int create_invisible_window()
-{
+static int create_invisible_window() {
     WNDCLASSEX wcex = { 0 };
     wcex.cbSize = sizeof(WNDCLASSEX);
     wcex.style = WS_EX_NOACTIVATE;
@@ -262,7 +259,9 @@ static int create_invisible_window()
     wcex.lpszClassName = "Empty";
     wcex.hIconSm = NULL;
 
-    if (!RegisterClassEx(&wcex)) return 0;
+    if (!RegisterClassEx(&wcex)) {
+        return 0;
+    }
 
     hWnd = CreateWindowEx(
             WS_EX_NOACTIVATE,
@@ -278,7 +277,9 @@ static int create_invisible_window()
             hInst,
             NULL
     );
-    if (!hWnd) return 0;
+    if (!hWnd) {
+        return 0;
+    }
 
     ShowWindow(hWnd, SW_HIDE);
 
@@ -310,8 +311,7 @@ UIOHOOK_API int hook_run() {
     enumerate_displays();
 
     // Create invisible window to receive monitor change events
-    if(!create_invisible_window() || hWnd == NULL)
-    {
+    if (!create_invisible_window() || hWnd == NULL) {
         logger(LOG_LEVEL_ERROR, "%s [%u]: Create invisible window failed! (%#lX)\n",
                __FUNCTION__, __LINE__, (unsigned long) GetLastError());
 

@@ -57,7 +57,17 @@ typedef struct {
 } normalized_coordinate;
 
 static LONG get_absolute_coordinate(LONG coordinate, int screen_size) {
-    return MulDiv((int) coordinate, MAX_WINDOWS_COORD_VALUE, screen_size);
+    if (screen_size <= 0) {
+        return -1;
+    }
+
+    int64_t scaled = (int64_t) coordinate * MAX_WINDOWS_COORD_VALUE;
+    int64_t half = screen_size / 2;
+    int64_t result = (scaled + (scaled < 0 ? -half : half)) / screen_size;
+    if (result < INT32_MIN || result > INT32_MAX) {
+        return -1;
+    }
+    return (LONG) result;
 }
 
 static normalized_coordinate normalize_coordinates(LONG x, LONG y, int screen_width, int screen_height, LARGESTNEGATIVECOORDINATES lnc) {
@@ -65,12 +75,10 @@ static normalized_coordinate normalize_coordinates(LONG x, LONG y, int screen_wi
     y += abs(lnc.top);
 
     // Prevent clicking 0 coordinates to prevent monitor flicker
-    if (x == 0)
-    {
+    if (x == 0) {
         x++;
     }
-    if (y == 0)
-    {
+    if (y == 0) {
         y++;
     }
 

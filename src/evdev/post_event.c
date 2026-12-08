@@ -19,14 +19,17 @@
 #include <libevdev/libevdev.h>
 #include <libevdev/libevdev-uinput.h>
 #include <linux/input.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <time.h>
 #include <uiohook.h>
 
 #include "input_helper.h"
 #include "keycode_helper.h"
 #include "logger.h"
+#include "mouse_helper.h"
 #include "wheel_helper.h"
 
 // Dedicated virtual device used to inject synthetic events.  Created lazily on the first
@@ -34,44 +37,53 @@
 // Posting needs no X11: events are written straight to uinput.
 static struct libevdev_uinput *post_uinput = NULL;
 
-// Compute the exclusive width/height of the whole screen layout so the absolute pointer
-// axes can be sized to match the coordinate space callers post in.  Falls back to a full
-// 16-bit range when the layout is unavailable (e.g. no X11 to enumerate monitors).
-static void post_screen_extents(int *width, int *height) {
-    *width = 0;
-    *height = 0;
+#define POST_AXIS_MAX UINT16_MAX
 
-    unsigned char count = 0;
-    screen_data *screens = hook_create_screen_info(&count);
-    if (screens != NULL) {
-        for (unsigned char i = 0; i < count; i++) {
-            int right = screens[i].x + screens[i].width;
-            int bottom = screens[i].y + screens[i].height;
+static pthread_mutex_t post_bounds_mutex = PTHREAD_MUTEX_INITIALIZER;
+// Before the first successful layout query, preserve nonnegative coordinates.
+static struct desktop_bounds post_bounds = { .max_x = POST_AXIS_MAX, .max_y = POST_AXIS_MAX };
+static time_t post_bounds_checked = -1;
 
-            if (right > *width) {
-                *width = right;
-            }
+static struct desktop_bounds get_post_bounds(void) {
+    struct timespec now;
+    bool timed = clock_gettime(CLOCK_MONOTONIC, &now) == 0;
 
-            if (bottom > *height) {
-                *height = bottom;
-            }
+    pthread_mutex_lock(&post_bounds_mutex);
+    struct desktop_bounds bounds = post_bounds;
+    bool refresh = !timed || now.tv_sec > post_bounds_checked;
+    if (refresh && timed) {
+        post_bounds_checked = now.tv_sec;
+    }
+    pthread_mutex_unlock(&post_bounds_mutex);
+
+    // Keep desktop round trips off the per-event path and allow posting to continue
+    // with the last valid layout while a refresh is running or after a query fails.
+    if (refresh && query_desktop_bounds(&bounds)) {
+        pthread_mutex_lock(&post_bounds_mutex);
+        if (!timed || now.tv_sec == post_bounds_checked) {
+            post_bounds = bounds;
+        } else {
+            bounds = post_bounds;
         }
-
-        free(screens);
+        pthread_mutex_unlock(&post_bounds_mutex);
     }
+    return bounds;
+}
 
-    if (*width <= 0) {
-        *width = UINT16_MAX;
+static int normalize_post_coordinate(int coordinate, int minimum, int maximum) {
+    if (coordinate <= minimum || minimum == maximum) {
+        return 0;
     }
-
-    if (*height <= 0) {
-        *height = UINT16_MAX;
+    if (coordinate >= maximum) {
+        return POST_AXIS_MAX;
     }
+    int span = maximum - minimum;
+    return (int) (((int64_t) (coordinate - minimum) * POST_AXIS_MAX + span / 2) / span);
 }
 
 // Build the virtual device: keyboard keys and mouse buttons (EV_KEY), a scroll wheel
-// (EV_REL) and an absolute pointer (EV_ABS) sized to the screen so motion posts land on
-// their target coordinate rather than accumulating deltas.
+// (EV_REL) and an absolute pointer (EV_ABS) with fixed axes so a change in the monitor
+// layout does not require recreating the device or losing pressed buttons and keys.
 static int create_post_device() {
     struct libevdev *evdev = libevdev_new();
     if (evdev == NULL) {
@@ -96,23 +108,14 @@ static int create_post_device() {
     libevdev_enable_event_code(evdev, EV_REL, REL_WHEEL, NULL);
     libevdev_enable_event_code(evdev, EV_REL, REL_HWHEEL, NULL);
 
-    // Absolute pointer axes sized to the screen bounds.
-    int width, height;
-    post_screen_extents(&width, &height);
-
-    struct input_absinfo abs_x = {
+    struct input_absinfo axis = {
         .minimum = 0,
-        .maximum = width - 1
-    };
-
-    struct input_absinfo abs_y = {
-        .minimum = 0,
-        .maximum = height - 1
+        .maximum = POST_AXIS_MAX
     };
 
     libevdev_enable_event_type(evdev, EV_ABS);
-    libevdev_enable_event_code(evdev, EV_ABS, ABS_X, &abs_x);
-    libevdev_enable_event_code(evdev, EV_ABS, ABS_Y, &abs_y);
+    libevdev_enable_event_code(evdev, EV_ABS, ABS_X, &axis);
+    libevdev_enable_event_code(evdev, EV_ABS, ABS_Y, &axis);
 
     int err = libevdev_uinput_create_from_device(evdev, LIBEVDEV_UINPUT_OPEN_MANAGED, &post_uinput);
 
@@ -215,9 +218,13 @@ static int post_mouse_wheel_event(uiohook_event * const event) {
 }
 
 static int post_mouse_motion_event(uiohook_event * const event) {
-    // Absolute axes: post the target coordinate directly.
-    libevdev_uinput_write_event(post_uinput, EV_ABS, ABS_X, event->data.mouse.x);
-    libevdev_uinput_write_event(post_uinput, EV_ABS, ABS_Y, event->data.mouse.y);
+    struct desktop_bounds bounds = get_post_bounds();
+    int x = normalize_post_coordinate(event->data.mouse.x, bounds.min_x, bounds.max_x);
+    int y = normalize_post_coordinate(event->data.mouse.y, bounds.min_y, bounds.max_y);
+    if (libevdev_uinput_write_event(post_uinput, EV_ABS, ABS_X, x) != 0 ||
+            libevdev_uinput_write_event(post_uinput, EV_ABS, ABS_Y, y) != 0) {
+        return UIOHOOK_FAILURE;
+    }
 
     return UIOHOOK_SUCCESS;
 }

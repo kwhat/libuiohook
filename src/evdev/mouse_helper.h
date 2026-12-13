@@ -28,7 +28,7 @@ extern int query_pointer_position(int16_t *x, int16_t *y);
 
 /* Compute display bounds and seed the tracked pointer from a native query, falling back to the
  * cached minimum coordinates if the query fails. */
-extern void init_pointer_tracking();
+extern void init_pointer_tracking(void);
 
 /* Add relative motion to the tracked pointer and constrain it to cached display bounds when
  * available. */

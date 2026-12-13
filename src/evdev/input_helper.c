@@ -32,7 +32,7 @@ uint64_t get_unix_timestamp(uint64_t seconds, uint64_t microseconds) {
 }
 #else
 static uint64_t seq_timestamp = 0;
-uint64_t get_seq_timestamp() {
+uint64_t get_seq_timestamp(void) {
     if (seq_timestamp == UINT64_MAX) {
         // TODO Warning
         seq_timestamp = 0;

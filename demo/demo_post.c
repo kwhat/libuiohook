@@ -58,7 +58,7 @@ static void logger(unsigned int level, const char *format, ...) {
 
 // TODO Implement CLI options.
 //int main(int argc, char *argv[]) {
-int main() {
+int main(void) {
     // Set the logger callback for library output.
     hook_set_logger_proc(&logger_proc, NULL);
 

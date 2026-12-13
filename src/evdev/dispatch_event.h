@@ -24,10 +24,10 @@
 #include <uiohook.h>
 
 /* Dispatch the hook-enabled notification. */
-extern void dispatch_hook_enabled();
+extern void dispatch_hook_enabled(void);
 
 /* Dispatch the hook-disabled notification. */
-extern void dispatch_hook_disabled();
+extern void dispatch_hook_disabled(void);
 
 /* Translate and dispatch a key press and any resulting typed characters; return whether the event
  * was consumed. */

@@ -57,7 +57,7 @@ static struct timeval system_time;
 static event_runloop_info *hook = NULL;
 
 #ifdef USE_EPOCH_TIME
-static uint64_t get_unix_timestamp() {
+static uint64_t get_unix_timestamp(void) {
 	// Get the local system time in UTC.
 	gettimeofday(&system_time, NULL);
 
@@ -365,7 +365,7 @@ static void destroy_event_runloop_info(event_runloop_info **hook) {
     }
 }
 
-UIOHOOK_API int hook_run() {
+UIOHOOK_API int hook_run(void) {
     // Check for accessibility before we start the loop.
     if (!is_accessibility_enabled()) {
         logger(LOG_LEVEL_ERROR, "%s [%u]: Accessibility API is disabled!\n",
@@ -422,7 +422,7 @@ UIOHOOK_API int hook_run() {
     return UIOHOOK_SUCCESS;
 }
 
-UIOHOOK_API int hook_stop() {
+UIOHOOK_API int hook_stop(void) {
     // Release a hook thread waiting for main-thread translation before stopping
     // its runloop. In particular, the main thread may join it after this call.
     main_runloop_stop();

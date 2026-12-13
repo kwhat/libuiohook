@@ -631,7 +631,7 @@ static void hook_teardown(int epoll_fd) {
     }
 }
 
-UIOHOOK_API int hook_run() {
+UIOHOOK_API int hook_run(void) {
     int epoll_fd = epoll_create1(0);
     if (epoll_fd == -1) {
         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to call epoll_create1!\n",
@@ -770,7 +770,7 @@ UIOHOOK_API int hook_run() {
     return status;
 }
 
-UIOHOOK_API int hook_stop() {
+UIOHOOK_API int hook_stop(void) {
     int status = UIOHOOK_FAILURE;
 
     if (stop_fd >= 0) {

@@ -37,7 +37,7 @@ static HHOOK keyboard_event_hhook = NULL, mouse_event_hhook = NULL;
 extern HINSTANCE hInst;
 
 #ifdef USE_EPOCH_TIME
-static uint64_t get_unix_timestamp() {
+static uint64_t get_unix_timestamp(void) {
     FILETIME system_time;
 
     // Get the local system time in UTC.
@@ -54,7 +54,7 @@ static uint64_t get_unix_timestamp() {
 }
 #endif
 
-void unregister_running_hooks() {
+void unregister_running_hooks(void) {
     // Destroy the native hooks.
     if (keyboard_event_hhook != NULL) {
         UnhookWindowsHookEx(keyboard_event_hhook);
@@ -227,7 +227,7 @@ LRESULT CALLBACK mouse_hook_event_proc(int nCode, WPARAM wParam, LPARAM lParam) 
     return hook_result;
 }
 
-UIOHOOK_API int hook_run() {
+UIOHOOK_API int hook_run(void) {
     int status = UIOHOOK_FAILURE;
 
     // Set the thread id we want to signal later.
@@ -310,7 +310,7 @@ UIOHOOK_API int hook_run() {
     return status;
 }
 
-UIOHOOK_API int hook_stop() {
+UIOHOOK_API int hook_stop(void) {
     int status = UIOHOOK_FAILURE;
 
     // Try to exit the thread naturally.

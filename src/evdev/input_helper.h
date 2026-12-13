@@ -29,7 +29,7 @@ extern uint64_t get_unix_timestamp(uint64_t seconds, uint64_t microseconds);
 #else
 
 /* Return the next sequence timestamp, wrapping to zero when the counter reaches UINT64_MAX. */
-extern uint64_t get_seq_timestamp();
+extern uint64_t get_seq_timestamp(void);
 #endif
 
 /* Initialize keyboard translation, then compute pointer bounds and seed the tracked pointer

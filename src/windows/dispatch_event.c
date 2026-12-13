@@ -48,7 +48,7 @@ UIOHOOK_API void hook_set_dispatch_proc(dispatcher_t dispatch_proc, void *user_d
 }
 
 #ifdef USE_EPOCH_TIME
-static uint64_t get_unix_timestamp() {
+static uint64_t get_unix_timestamp(void) {
     FILETIME system_time;
 
     // Get the local system time in UTC.

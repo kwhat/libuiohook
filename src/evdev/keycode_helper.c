@@ -58,7 +58,7 @@ static struct xkb_keymap *keymap = NULL;
 static struct xkb_state *state = NULL;
 
 // Sync the lock masks (caps/num/scroll) from the xkb LED state; defined below.
-static void initialize_locks();
+static void initialize_locks(void);
 
 static const uint32_t keysym_vcode_table[][2] = {
     { VC_ESCAPE,                XKB_KEY_Escape                },
@@ -570,7 +570,7 @@ xkb_keysym_t event_to_keysym(xkb_keycode_t keycode, enum xkb_key_state_t key_sta
 }
 
 // Initialize the modifier lock masks.
-static void initialize_locks() {
+static void initialize_locks(void) {
     if (xkb_state_led_name_is_active(state, XKB_LED_NAME_CAPS) > 0) {
         set_modifier_mask(MASK_CAPS_LOCK);
     } else {
@@ -738,7 +738,7 @@ bool load_keycode_helper(void) {
     return true;
 }
 
-void unload_keycode_helper() {
+void unload_keycode_helper(void) {
     if (state != NULL) {
         xkb_state_unref(state);
         state = NULL;

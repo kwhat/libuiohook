@@ -27,9 +27,9 @@
 #include "unicode_helper.h"
 
 /* Initialize modifier state and the Unicode layout cache. */
-extern int load_input_helper();
+extern int load_input_helper(void);
 
 /* Release the Unicode layout cache and clear the modifier mask. */
-extern void unload_input_helper();
+extern void unload_input_helper(void);
 
 #endif

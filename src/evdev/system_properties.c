@@ -107,7 +107,7 @@ UIOHOOK_API screen_data* hook_create_screen_info(unsigned char *count) {
     return screens;
 }
 
-UIOHOOK_API long int hook_get_auto_repeat_rate() {
+UIOHOOK_API long int hook_get_auto_repeat_rate(void) {
     bool successful = false;
     long int value = -1;
     unsigned int delay = 0, rate = 0;
@@ -146,7 +146,7 @@ UIOHOOK_API long int hook_get_auto_repeat_rate() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_auto_repeat_delay() {
+UIOHOOK_API long int hook_get_auto_repeat_delay(void) {
     bool successful = false;
     long int value = -1;
     unsigned int delay = 0, rate = 0;
@@ -184,7 +184,7 @@ UIOHOOK_API long int hook_get_auto_repeat_delay() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_acceleration_multiplier() {
+UIOHOOK_API long int hook_get_pointer_acceleration_multiplier(void) {
     long int value = -1;
     int accel_numerator, accel_denominator, threshold;
 
@@ -206,7 +206,7 @@ UIOHOOK_API long int hook_get_pointer_acceleration_multiplier() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_acceleration_threshold() {
+UIOHOOK_API long int hook_get_pointer_acceleration_threshold(void) {
     long int value = -1;
     int accel_numerator, accel_denominator, threshold;
 
@@ -228,7 +228,7 @@ UIOHOOK_API long int hook_get_pointer_acceleration_threshold() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_sensitivity() {
+UIOHOOK_API long int hook_get_pointer_sensitivity(void) {
     long int value = -1;
     int accel_numerator, accel_denominator, threshold;
 
@@ -250,7 +250,7 @@ UIOHOOK_API long int hook_get_pointer_sensitivity() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_multi_click_time() {
+UIOHOOK_API long int hook_get_multi_click_time(void) {
     long int value = 200;
     int click_time;
     bool successful = false;
@@ -292,7 +292,7 @@ UIOHOOK_API long int hook_get_multi_click_time() {
 
 // Create a shared object destructor.
 __attribute__ ((destructor))
-void on_library_unload() {
+void on_library_unload(void) {
     // Disable the event hook.
     //hook_stop();
 
@@ -305,7 +305,7 @@ void on_library_unload() {
 
 // Create a shared object constructor.
 __attribute__ ((constructor))
-void on_library_load() {
+void on_library_load(void) {
     // Load the X11 libraries at runtime and open the shared connection (also calls
     // XInitThreads).  Owned here for the whole library lifetime so the public property
     // queries work whether or not the hook is currently running.

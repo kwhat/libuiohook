@@ -141,7 +141,7 @@ UIOHOOK_API screen_data* hook_create_screen_info(unsigned char *count) {
  *
  * CharSec = 66 / V
  * CharSec = 66 / (MS / 15) */
-UIOHOOK_API long int hook_get_auto_repeat_rate() {
+UIOHOOK_API long int hook_get_auto_repeat_rate(void) {
     #if defined(USE_APPLICATION_SERVICES) || defined(USE_IOKIT)
     bool successful = false;
     SInt64 rate;
@@ -205,7 +205,7 @@ UIOHOOK_API long int hook_get_auto_repeat_rate() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_auto_repeat_delay() {
+UIOHOOK_API long int hook_get_auto_repeat_delay(void) {
     #if defined(USE_APPLICATION_SERVICES) || defined(USE_IOKIT)
     bool successful = false;
     SInt64 delay;
@@ -268,7 +268,7 @@ UIOHOOK_API long int hook_get_auto_repeat_delay() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_acceleration_multiplier() {
+UIOHOOK_API long int hook_get_pointer_acceleration_multiplier(void) {
     // OS X doesn't currently have an acceleration multiplier so we are using the constant from IOHIDGetMouseAcceleration.
     long int value = MOUSE_ACCELERATION_MULTIPLIER;
     if (hook_get_pointer_sensitivity() < 0) {
@@ -278,7 +278,7 @@ UIOHOOK_API long int hook_get_pointer_acceleration_multiplier() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_acceleration_threshold() {
+UIOHOOK_API long int hook_get_pointer_acceleration_threshold(void) {
     // OS X doesn't currently have an acceleration threshold so we are using 1 as a placeholder.
     long int value = 1;
     if (hook_get_pointer_sensitivity() < 0) {
@@ -288,7 +288,7 @@ UIOHOOK_API long int hook_get_pointer_acceleration_threshold() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_sensitivity() {
+UIOHOOK_API long int hook_get_pointer_sensitivity(void) {
     #if defined(USE_APPLICATION_SERVICES) || defined(USE_IOKIT)
     bool successful = false;
     Float32 sensitivity;
@@ -337,7 +337,7 @@ UIOHOOK_API long int hook_get_pointer_sensitivity() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_multi_click_time() {
+UIOHOOK_API long int hook_get_multi_click_time(void) {
     #if defined(USE_APPLICATION_SERVICES) || defined(USE_IOKIT)
     bool successful = false;
     Float64 time;
@@ -391,7 +391,7 @@ UIOHOOK_API long int hook_get_multi_click_time() {
 
 // Create a shared object destructor.
 __attribute__ ((destructor))
-void on_library_unload() {
+void on_library_unload(void) {
     // Disable the event hook.
     //hook_stop();
 
@@ -408,7 +408,7 @@ void on_library_unload() {
 
 // Create a shared object constructor.
 __attribute__ ((constructor))
-void on_library_load() {
+void on_library_load(void) {
     #ifdef USE_IOKIT
     io_service_t service = IOServiceGetMatchingService(kIOMasterPortDefault, IOServiceMatching(kIOHIDSystemClass));
     if (service) {

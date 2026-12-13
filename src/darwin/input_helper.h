@@ -38,7 +38,7 @@
 
 /* Check whether accessibility access is enabled, requesting the native permission prompt when the
  * modern API is available. */
-extern bool is_accessibility_enabled();
+extern bool is_accessibility_enabled(void);
 
 /* Translate a keyboard event into UTF-16 characters using the native layout services, synchronizing
  * with the main runloop as needed; return the number written. */
@@ -49,9 +49,9 @@ extern UniCharCount event_to_unicode(CGEventRef event_ref, UniChar *buffer, UniC
 extern void event_to_objc(CGEventRef event_ref, UInt32 *subtype, UInt32 *data1);
 
 /* Initialize hook input state and the main-thread translation queue. */
-extern int load_input_helper();
+extern int load_input_helper(void);
 
 /* Cancel pending translations and release helper resources after the hook stops. */
-extern void unload_input_helper();
+extern void unload_input_helper(void);
 
 #endif

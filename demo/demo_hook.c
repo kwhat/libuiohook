@@ -130,7 +130,7 @@ void dispatch_proc(uiohook_event * const event, void *user_data) {
     fprintf(stdout, "%s\n", buffer);
 }
 
-int main() {
+int main(void) {
     // Set the locale for unicode support.
     setlocale(LC_ALL, "");
 

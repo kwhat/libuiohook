@@ -25,7 +25,7 @@
 #include "input_helper.h"
 #include "input_state.h"
 
-static void initialize_modifiers() {
+static void initialize_modifiers(void) {
     // NOTE We are checking the high order bit, so it will be < 0 for a singed short.
     if (GetKeyState(VK_LSHIFT)   < 0) { set_modifier_mask(MASK_SHIFT_L);     }
     if (GetKeyState(VK_RSHIFT)   < 0) { set_modifier_mask(MASK_SHIFT_R);     }
@@ -48,13 +48,13 @@ static void initialize_modifiers() {
 }
 
 
-int load_input_helper() {
+int load_input_helper(void) {
     initialize_modifiers();
     load_unicode_helper();
     return UIOHOOK_SUCCESS;
 }
 
-void unload_input_helper() {
+void unload_input_helper(void) {
     unload_unicode_helper();
     unset_modifier_mask(UINT16_MAX);
 }

@@ -47,7 +47,7 @@ static void logger(unsigned int level, const char *format, ...) {
     va_end(args);
 }
 
-int main() {
+int main(void) {
     // Disable the logger.
     hook_set_logger_proc(&logger_proc, NULL);
 

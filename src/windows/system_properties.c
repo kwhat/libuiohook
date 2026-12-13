@@ -27,7 +27,7 @@
 HINSTANCE hInst;
 
 // input_hook.c
-extern void unregister_running_hooks();
+extern void unregister_running_hooks(void);
 
 // Structure for the monitor_enum_proc() callback so we can track the count.
 typedef struct _screen_info {
@@ -121,7 +121,7 @@ UIOHOOK_API screen_data* hook_create_screen_info(unsigned char *count) {
     return screens.data;
 }
 
-UIOHOOK_API long int hook_get_auto_repeat_rate() {
+UIOHOOK_API long int hook_get_auto_repeat_rate(void) {
     long int value = -1;
     long int rate;
 
@@ -135,7 +135,7 @@ UIOHOOK_API long int hook_get_auto_repeat_rate() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_auto_repeat_delay() {
+UIOHOOK_API long int hook_get_auto_repeat_delay(void) {
     long int value = -1;
     long int delay;
 
@@ -149,7 +149,7 @@ UIOHOOK_API long int hook_get_auto_repeat_delay() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_acceleration_multiplier() {
+UIOHOOK_API long int hook_get_pointer_acceleration_multiplier(void) {
     long int value = -1;
     int mouse[3]; // 0-Threshold X, 1-Threshold Y and 2-Speed.
 
@@ -163,7 +163,7 @@ UIOHOOK_API long int hook_get_pointer_acceleration_multiplier() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_acceleration_threshold() {
+UIOHOOK_API long int hook_get_pointer_acceleration_threshold(void) {
     long int value = -1;
     int mouse[3]; // 0-Threshold X, 1-Threshold Y and 2-Speed.
 
@@ -180,7 +180,7 @@ UIOHOOK_API long int hook_get_pointer_acceleration_threshold() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_pointer_sensitivity() {
+UIOHOOK_API long int hook_get_pointer_sensitivity(void) {
     long int value = -1;
     int sensitivity;
 
@@ -194,7 +194,7 @@ UIOHOOK_API long int hook_get_pointer_sensitivity() {
     return value;
 }
 
-UIOHOOK_API long int hook_get_multi_click_time() {
+UIOHOOK_API long int hook_get_multi_click_time(void) {
     long int value = -1;
     UINT clicktime;
 

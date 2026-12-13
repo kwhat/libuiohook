@@ -67,7 +67,7 @@ static void dispatch_event(uiohook_event *const uio_event) {
     }
 }
 
-void dispatch_hook_enabled() {
+void dispatch_hook_enabled(void) {
     // Initialize native input helper functions.
     load_input_helper();
 
@@ -91,7 +91,7 @@ void dispatch_hook_enabled() {
     dispatch_event(&uio_event);
 }
 
-void dispatch_hook_disabled() {
+void dispatch_hook_disabled(void) {
     #ifdef USE_EPOCH_TIME
     struct timeval system_time;
     gettimeofday(&system_time, NULL);

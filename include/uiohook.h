@@ -506,10 +506,10 @@ extern "C" {
 
     /* Install the native input hook and process events until stopped or an error occurs; return
      * UIOHOOK_SUCCESS or an error code. */
-    UIOHOOK_API int hook_run();
+    UIOHOOK_API int hook_run(void);
 
     /* Request that the running native hook stop; return UIOHOOK_SUCCESS or an error code. */
-    UIOHOOK_API int hook_stop();
+    UIOHOOK_API int hook_stop(void);
 
     /* Return a heap-allocated array of monitor descriptions and write its length to count; the
      * caller must free the array. Return NULL if no array can be created. */
@@ -517,24 +517,24 @@ extern "C" {
 
     /* Return the keyboard auto-repeat rate setting in platform-specific units, or -1 if
      * unavailable. */
-    UIOHOOK_API long int hook_get_auto_repeat_rate();
+    UIOHOOK_API long int hook_get_auto_repeat_rate(void);
 
     /* Return the keyboard auto-repeat delay setting in platform-specific units, or -1 if
      * unavailable. */
-    UIOHOOK_API long int hook_get_auto_repeat_delay();
+    UIOHOOK_API long int hook_get_auto_repeat_delay(void);
 
     /* Return the platform pointer acceleration setting, or -1 if unavailable. */
-    UIOHOOK_API long int hook_get_pointer_acceleration_multiplier();
+    UIOHOOK_API long int hook_get_pointer_acceleration_multiplier(void);
 
     /* Return the platform pointer acceleration threshold, or -1 if unavailable. */
-    UIOHOOK_API long int hook_get_pointer_acceleration_threshold();
+    UIOHOOK_API long int hook_get_pointer_acceleration_threshold(void);
 
     /* Return the platform pointer sensitivity setting, or -1 if unavailable. */
-    UIOHOOK_API long int hook_get_pointer_sensitivity();
+    UIOHOOK_API long int hook_get_pointer_sensitivity(void);
 
     /* Return the maximum interval between successive clicks in milliseconds, using a platform
      * fallback where provided. */
-    UIOHOOK_API long int hook_get_multi_click_time();
+    UIOHOOK_API long int hook_get_multi_click_time(void);
 
 #ifdef __cplusplus
 }

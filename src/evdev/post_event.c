@@ -72,7 +72,7 @@ static void post_screen_extents(int *width, int *height) {
 // Build the virtual device: keyboard keys and mouse buttons (EV_KEY), a scroll wheel
 // (EV_REL) and an absolute pointer (EV_ABS) sized to the screen so motion posts land on
 // their target coordinate rather than accumulating deltas.
-static int create_post_device() {
+static int create_post_device(void) {
     struct libevdev *evdev = libevdev_new();
     if (evdev == NULL) {
         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to allocate evdev for the post device!\n",
@@ -129,7 +129,7 @@ static int create_post_device() {
     return UIOHOOK_SUCCESS;
 }
 
-static int ensure_post_device() {
+static int ensure_post_device(void) {
     if (post_uinput != NULL) {
         return UIOHOOK_SUCCESS;
     }
@@ -266,7 +266,7 @@ UIOHOOK_API int hook_post_event(uiohook_event * const event) {
 
 // Destroy the lazily created post device at library unload.
 __attribute__ ((destructor))
-static void unload_post_event() {
+static void unload_post_event(void) {
     if (post_uinput != NULL) {
         libevdev_uinput_destroy(post_uinput);
         post_uinput = NULL;

@@ -58,7 +58,7 @@ typedef struct {
     UInt32 data1;
 } TISObjCMessage;
 
-bool is_accessibility_enabled() {
+bool is_accessibility_enabled(void) {
     bool is_enabled = false;
 
     // Dynamically load the application services framework for examination.
@@ -102,7 +102,7 @@ bool is_accessibility_enabled() {
                 __FUNCTION__, __LINE__);
         
         // Old accessibility check 10.8 and older.
-        Boolean (*AXAPIEnabled_f)();
+        Boolean (*AXAPIEnabled_f)(void);
         *(void **) (&AXAPIEnabled_f) = dlsym(RTLD_DEFAULT, "AXAPIEnabled");
         dlError = dlerror();
         if (dlError != NULL) {
@@ -118,7 +118,7 @@ bool is_accessibility_enabled() {
 }
 
 // Initialize the modifier mask to the current modifiers.
-static void initialize_modifiers() {
+static void initialize_modifiers(void) {
     if (CGEventSourceKeyState(kCGEventSourceStateCombinedSessionState, kVK_Shift)) {
         set_modifier_mask(MASK_SHIFT_L);
     }
@@ -357,7 +357,7 @@ UniCharCount event_to_unicode(CGEventRef event_ref, UniChar *buffer, UniCharCoun
     return message.length;
 }
 
-int load_input_helper() {
+int load_input_helper(void) {
     int status = main_runloop_start();
     if (status != UIOHOOK_SUCCESS) {
         return status;
@@ -373,7 +373,7 @@ int load_input_helper() {
     return UIOHOOK_SUCCESS;
 }
 
-void unload_input_helper() {
+void unload_input_helper(void) {
     // Pending requests are cancelled; a running conversion has completed before
     // its hook-thread caller can reach teardown and release the cached layout.
     main_runloop_destroy();

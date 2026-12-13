@@ -56,7 +56,7 @@ static int clamp_int(int value, int lo, int hi) {
 }
 
 // Recompute the pointer bounding box across all monitors from the current layout.
-static void refresh_pointer_bounds() {
+static void refresh_pointer_bounds(void) {
     unsigned char count = 0;
     screen_data *screens = hook_create_screen_info(&count);
 
@@ -132,7 +132,7 @@ int query_pointer_position(int16_t *x, int16_t *y) {
 // Initialize pointer tracking: compute bounds and seed from the X server, falling back
 // to the top-left corner if the pointer position cannot be queried.
 // TODO Replace the fallback with a uinput corner-slam so the real cursor matches on startup.
-void init_pointer_tracking() {
+void init_pointer_tracking(void) {
     refresh_pointer_bounds();
 
     int16_t seed_x, seed_y;

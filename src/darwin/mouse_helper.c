@@ -20,7 +20,7 @@
 
 static bool mouse_dragged = false;
 
-bool is_mouse_dragged() {
+bool is_mouse_dragged(void) {
     return mouse_dragged;
 }
 

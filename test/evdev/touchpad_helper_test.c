@@ -52,6 +52,7 @@ static int grabs, ungrabs, clones, destroyed;
 static int moves, presses, releases, clicks, wheels, horizontal_wheels;
 static int emitted_x, emitted_y, emitted_wheel, emitted_hwheel, emitted_buttons;
 static int last_dx, last_dy, last_button;
+static bool expect_touched = true;
 static event_type last_type;
 static int uinput_token;
 static uint64_t now_ms;
@@ -255,6 +256,7 @@ int libevdev_uinput_write_event(const struct libevdev_uinput *device, unsigned i
 
 static void callback(uiohook_event *const event, void *data) {
     (void)data;
+    TEST_ASSERT(((event->mask & MASK_TOUCHED) != 0) == expect_touched);
     last_type = event->type;
     if (event->type == EVENT_MOUSE_MOVED || event->type == EVENT_MOUSE_DRAGGED) {
         moves++;
@@ -279,7 +281,7 @@ static void callback(uiohook_event *const event, void *data) {
     }
 }
 
-static bool button_callback(struct input_event *event) {
+static bool button_callback(struct input_event *event, uint32_t source_mask) {
     uint16_t button = MOUSE_BUTTON1, mask = MASK_BUTTON1;
     if (event->code == BTN_RIGHT) {
         button = MOUSE_BUTTON2;
@@ -291,10 +293,10 @@ static bool button_callback(struct input_event *event) {
     }
     if (event->value) {
         set_modifier_mask(mask);
-        return dispatch_mouse_press(event, button);
+        return dispatch_mouse_press(event, button, source_mask);
     }
     unset_modifier_mask(mask);
-    return dispatch_mouse_release(event, button);
+    return dispatch_mouse_release(event, button, source_mask);
 }
 
 static struct source *create_source(void) {
@@ -642,6 +644,32 @@ static void test_initialization(void) {
     TEST_ASSERT(clones == destroyed);
 }
 
+static void test_event_origin(void) {
+    struct source *source = create_source();
+    struct input_event mouse = {0};
+    queue(source, EV_KEY, BTN_LEFT, 1);
+    frame(source, 10);
+    TEST_ASSERT(last_type == EVENT_MOUSE_PRESSED);
+
+    // Ordinary mouse events stay unmarked while the touchpad button is held.
+    expect_touched = false;
+    dispatch_mouse_move(&mouse, 1, 0, 0);
+    TEST_ASSERT(last_type == EVENT_MOUSE_DRAGGED);
+    dispatch_mouse_wheel(&mouse, 1, WHEEL_VERTICAL_DIRECTION, 0);
+    expect_touched = true;
+    queue(source, EV_KEY, BTN_LEFT, 0);
+    frame(source, 10);
+    TEST_ASSERT(last_type == EVENT_MOUSE_RELEASED);
+
+    int previous_clicks = clicks;
+    queue(source, EV_KEY, BTN_LEFT, 1);
+    frame(source, 10);
+    queue(source, EV_KEY, BTN_LEFT, 0);
+    frame(source, 10);
+    TEST_ASSERT(last_type == EVENT_MOUSE_CLICKED && clicks == previous_clicks + 1);
+    destroy_source(source);
+}
+
 int main(int argc, char **argv) {
     for (unsigned int i = 0; i < 4; i++) {
         sources[i].fd = -1;
@@ -662,6 +690,7 @@ int main(int argc, char **argv) {
     } else {
         TEST_ASSERT(argc == 1);
         test_translation();
+        test_event_origin();
     }
     puts("Evdev touchpad tests passed");
     return EXIT_SUCCESS;

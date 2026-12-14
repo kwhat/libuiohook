@@ -36,20 +36,22 @@ extern bool dispatch_key_press(struct input_event *const ev);
 /* Translate and dispatch a key release; return whether the event was consumed. */
 extern bool dispatch_key_release(struct input_event *const ev);
 
+/* Mouse dispatch combines source_mask with modifiers for the event and any synthesized click. */
+
 /* Reset drag tracking, update click tracking, and dispatch a mouse-button press; return whether the
  * event was consumed. */
-extern bool dispatch_mouse_press(struct input_event *const ev, uint16_t button);
+extern bool dispatch_mouse_press(struct input_event *const ev, uint16_t button, uint32_t source_mask);
 
 /* Dispatch a mouse-button release and synthesize a click when no drag occurred; return whether the
  * event was consumed. */
-extern bool dispatch_mouse_release(struct input_event *const ev, uint16_t button);
+extern bool dispatch_mouse_release(struct input_event *const ev, uint16_t button, uint32_t source_mask);
 
 /* Dispatch pointer motion with the supplied relative deltas as a move or drag event; return whether
  * the event was consumed. */
-extern bool dispatch_mouse_move(struct input_event *const ev, int dx, int dy);
+extern bool dispatch_mouse_move(struct input_event *const ev, int dx, int dy, uint32_t source_mask);
 
 /* Dispatch wheel motion with the supplied rotation and direction; return whether the event was
  * consumed. */
-extern bool dispatch_mouse_wheel(struct input_event *const ev, int16_t rotation, uint8_t direction);
+extern bool dispatch_mouse_wheel(struct input_event *const ev, int16_t rotation, uint8_t direction, uint32_t source_mask);
 
 #endif

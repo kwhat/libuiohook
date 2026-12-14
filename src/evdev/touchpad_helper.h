@@ -21,12 +21,13 @@
 
 #include <linux/input.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 struct touchpad;
 
 /* Handle a translated button event through the hook's shared modifier and consumption logic; return
  * whether it was consumed. */
-typedef bool (*touchpad_button_proc)(struct input_event *event);
+typedef bool (*touchpad_button_proc)(struct input_event *event, uint32_t source_mask);
 
 /* Create an evdev touchpad backend, falling back to observation when virtual forwarding is
  * unavailable; return UIOHOOK_SUCCESS or an error, clearing the output pointer on failure. */

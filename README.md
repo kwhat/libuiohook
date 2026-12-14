@@ -82,6 +82,11 @@ Read access to the input device is required. Forwarding and event consumption
 also require a successful device grab and write access to `/dev/uinput`.
 Without forwarding permissions, events are observed without grabbing the device;
 callbacks still use our interpretation and cannot consume desktop input.
+
+Touchpad movement, drag, button, synthesized click, and scroll events carry
+the per-event `MASK_TOUCHED` flag, including in observation mode. Ordinary
+mouse events remain unmarked even while a touchpad button is held.
+
 Grabs and shutdown wait for physical keys, buttons and contacts to be released.
 Shutdown forwards an active drag's release without callbacks and disables new taps.
 

@@ -136,7 +136,7 @@ static void touchpad_button(struct touchpad *touchpad, const struct input_event 
     event.type = EV_KEY;
     event.code = code;
     event.value = value;
-    if (touchpad->passthrough || !touchpad->dispatch_button(&event)) {
+    if (touchpad->passthrough || !touchpad->dispatch_button(&event, MASK_TOUCHED)) {
         touchpad_emit(touchpad, EV_KEY, code, value);
         touchpad_emit(touchpad, EV_SYN, SYN_REPORT, 0);
     }
@@ -173,7 +173,7 @@ static bool physical_button_down(struct touchpad *touchpad) {
 static void touchpad_scroll(struct touchpad *touchpad, struct input_event *event, double delta, double *carry,
                             unsigned int code, uint8_t direction) {
     int steps = touchpad_delta(delta / scroll_mm_per_step, carry);
-    if (steps != 0 && (touchpad->passthrough || !dispatch_mouse_wheel(event, steps, direction))) {
+    if (steps != 0 && (touchpad->passthrough || !dispatch_mouse_wheel(event, steps, direction, MASK_TOUCHED))) {
         touchpad_emit(touchpad, EV_REL, code, steps);
     }
 }
@@ -239,7 +239,7 @@ static void touchpad_frame(struct touchpad *touchpad, struct input_event *event)
             int motion_y = touchpad_delta(dy * pointer_counts_per_mm, &touchpad->motion_y);
             if (motion_x != 0 || motion_y != 0) {
                 track_pointer_delta(motion_x, motion_y);
-                if (touchpad->passthrough || !dispatch_mouse_move(event, motion_x, motion_y)) {
+                if (touchpad->passthrough || !dispatch_mouse_move(event, motion_x, motion_y, MASK_TOUCHED)) {
                     touchpad_emit(touchpad, EV_REL, REL_X, motion_x);
                     touchpad_emit(touchpad, EV_REL, REL_Y, motion_y);
                 }

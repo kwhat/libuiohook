@@ -228,7 +228,10 @@ LRESULT CALLBACK mouse_hook_event_proc(int nCode, WPARAM wParam, LPARAM lParam) 
 }
 
 UIOHOOK_API int hook_run(void) {
-    int status = UIOHOOK_FAILURE;
+    // hook_stop() can post WM_QUIT before the first GetMessage() call.
+    // Force Windows to create the queue now so PostThreadMessage() can succeed.
+    MSG message;
+    PeekMessage(&message, NULL, WM_USER, WM_USER, PM_NOREMOVE);
 
     // Set the thread id we want to signal later.
     hook_thread_id = GetCurrentThreadId();
@@ -252,13 +255,11 @@ UIOHOOK_API int hook_run(void) {
     keyboard_event_hhook = SetWindowsHookEx(WH_KEYBOARD_LL, keyboard_hook_event_proc, hInst, 0);
     mouse_event_hhook = SetWindowsHookEx(WH_MOUSE_LL, mouse_hook_event_proc, hInst, 0);
 
+    int status = UIOHOOK_SUCCESS;
     // If we did not encounter a problem, start processing events.
     if (keyboard_event_hhook != NULL && mouse_event_hhook != NULL) {
         logger(LOG_LEVEL_DEBUG, "%s [%u]: SetWindowsHookEx() successful.\n",
                 __FUNCTION__, __LINE__);
-
-        // Set the exit status.
-        status = UIOHOOK_SUCCESS;
 
         // Get the local system time in UNIX epoch form.
         #ifdef USE_EPOCH_TIME
@@ -271,6 +272,7 @@ UIOHOOK_API int hook_run(void) {
         int input_helper_status = load_input_helper();
         if (input_helper_status != UIOHOOK_SUCCESS) {
             unload_input_helper();
+            unregister_running_hooks();
             return input_helper_status;
         }
 
@@ -278,7 +280,6 @@ UIOHOOK_API int hook_run(void) {
         dispatch_hook_enable(timestamp);
 
         // Block until the thread receives an WM_QUIT request.
-        MSG message;
         while (GetMessage(&message, (HWND) NULL, 0, 0) > 0) {
             TranslateMessage(&message);
             DispatchMessage(&message);

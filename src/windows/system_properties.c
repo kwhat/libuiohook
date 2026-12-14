@@ -16,10 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <stdlib.h>
 #include <uiohook.h>
 #include <windows.h>
 
-#include "input_helper.h"
 #include "logger.h"
 #include "numeric_helper.h"
 

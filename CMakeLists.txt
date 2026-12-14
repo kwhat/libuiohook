@@ -131,6 +131,8 @@ if(UNIX AND NOT APPLE)
     target_include_directories(uiohook PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/evdev")
 
     find_package(PkgConfig REQUIRED)
+    find_package(Threads REQUIRED)
+    target_link_libraries(uiohook "${CMAKE_THREAD_LIBS_INIT}")
 
     pkg_check_modules(EVDEV REQUIRED libevdev)
     target_include_directories(uiohook PRIVATE "${EVDEV_INCLUDE_DIRS}")

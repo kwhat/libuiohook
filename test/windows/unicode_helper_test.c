@@ -90,7 +90,7 @@ static HMODULE WINAPI mock_LoadLibraryA(LPCSTR path) {
 static void * __cdecl descriptor(void) { return images[loaded_index].bytes + 0x200; }
 static FARPROC WINAPI mock_GetProcAddress(HMODULE module, LPCSTR name) {
     TEST_ASSERT(module == (HMODULE) images[loaded_index].bytes && strcmp(name, "KbdLayerDescriptor") == 0);
-    return (FARPROC) descriptor;
+    return (FARPROC) (void (*)(void)) descriptor;
 }
 static BOOL WINAPI mock_FreeLibrary(HMODULE module) { (void) module; frees++; return TRUE; }
 static BOOL WINAPI mock_ReadProcessMemory(HANDLE process, LPCVOID address, LPVOID buffer, SIZE_T size, SIZE_T *copied) {

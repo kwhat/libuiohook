@@ -62,6 +62,7 @@ int main(void) {
             monitors[i].x, monitors[i].y);
     }
     logger(LOG_LEVEL_INFO, "\n");
+    free(monitors);
 
     // Retrieves the keyboard auto repeat rate.
     long int repeat_rate = hook_get_auto_repeat_rate();

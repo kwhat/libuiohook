@@ -27,6 +27,9 @@
 static int warnings;
 static char message[160];
 
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__ ((format(printf, 3, 0)))
+#endif
 static void capture_warning(unsigned int level, void *data, const char *format, va_list args) {
     TEST_ASSERT(level == LOG_LEVEL_WARN);
     TEST_ASSERT(data == &warnings);

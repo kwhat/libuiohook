@@ -27,6 +27,9 @@ static unsigned int received_level;
 static int calls;
 static char message[128];
 
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__ ((format(printf, 3, 0)))
+#endif
 static void mock_logger(unsigned int level, void *data, const char *format, va_list args) {
     TEST_ASSERT(data == &calls);
     received_level = level;

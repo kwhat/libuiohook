@@ -139,6 +139,15 @@ int wayland_get_repeat_info(int32_t *rate, int32_t *delay) {
 screen_data * wayland_create_screen_info(unsigned char *count) {
     mock_desktop.wayland_calls++;
     *count = 0;
+    if (mock_desktop.wayland_layout != NULL) {
+        size_t size = mock_desktop.wayland_layout_count * sizeof(screen_data);
+        screen_data *screens = malloc(size);
+        if (screens != NULL) {
+            memcpy(screens, mock_desktop.wayland_layout, size);
+            *count = mock_desktop.wayland_layout_count;
+        }
+        return screens;
+    }
     if (!mock_desktop.wayland_screens) {
         return NULL;
     }

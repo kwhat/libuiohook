@@ -50,10 +50,37 @@
 
 #define MAX_WINDOWS_COORD_VALUE (1 << 16)
 
-static LONG convert_to_relative_position(int coordinate, int screen_size) {
-    // See https://stackoverflow.com/a/4555214 and its comments
-	int offset = (coordinate > 0 ? 1 : -1); // Negative coordinates appear when using multiple monitors
-	return ((coordinate * MAX_WINDOWS_COORD_VALUE) / screen_size) + offset;
+static bool get_absolute_coordinate(int64_t coordinate, int screen_size, LONG *absolute) {
+    if (coordinate < 0 || coordinate >= screen_size) {
+        return false;
+    }
+
+    // Avoid clicking at coordinate zero, which can cause monitor flicker.
+    if (coordinate == 0 && screen_size > 1) {
+        coordinate++;
+    }
+
+    int64_t result = (coordinate * MAX_WINDOWS_COORD_VALUE + screen_size / 2) / screen_size;
+    if (result == MAX_WINDOWS_COORD_VALUE) {
+        result--;
+    }
+
+    *absolute = (LONG) result;
+
+    return true;
+}
+
+static bool normalize_coordinates(LONG x, LONG y, int screen_width, int screen_height, POINT origin, POINT *normalized) {
+    POINT nc;
+    if (!get_absolute_coordinate((int64_t) x - origin.x, screen_width, &nc.x) ||
+        !get_absolute_coordinate((int64_t) y - origin.y, screen_height, &nc.y)
+    ) {
+        return false;
+    }
+
+    *normalized = nc;
+
+    return true;
 }
 
 static int map_keyboard_event(uiohook_event * const event, INPUT * const input) {
@@ -147,17 +174,25 @@ static int map_mouse_button(uint16_t button, event_type type, MOUSEINPUT *input)
 }
 
 static int map_mouse_event(uiohook_event * const event, INPUT * const input) {
-    // FIXME implement multiple monitor support
-    uint16_t screen_width  = GetSystemMetrics(SM_CXSCREEN);
-    uint16_t screen_height = GetSystemMetrics(SM_CYSCREEN);
+    int screen_width  = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+    int screen_height = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    POINT origin = {
+        .x = GetSystemMetrics(SM_XVIRTUALSCREEN),
+        .y = GetSystemMetrics(SM_YVIRTUALSCREEN)
+    };
 
     input->type = INPUT_MOUSE;
     input->mi.mouseData = 0;
     input->mi.dwExtraInfo = 0;
     input->mi.time = 0; // GetSystemTime();
 
-    input->mi.dx = convert_to_relative_position(event->data.mouse.x, screen_width);
-    input->mi.dy = convert_to_relative_position(event->data.mouse.y, screen_height);
+    POINT nc;
+    if (!normalize_coordinates(event->data.mouse.x, event->data.mouse.y, screen_width, screen_height, origin, &nc)) {
+        return UIOHOOK_FAILURE;
+    }
+
+    input->mi.dx = nc.x;
+    input->mi.dy = nc.y;
 
     switch (event->type) {
         case EVENT_MOUSE_PRESSED:
@@ -180,7 +215,7 @@ static int map_mouse_event(uiohook_event * const event, INPUT * const input) {
 
         case EVENT_MOUSE_DRAGGED:
         case EVENT_MOUSE_MOVED:
-            input->mi.dwFlags = MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_MOVE;
+            input->mi.dwFlags = MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK | MOUSEEVENTF_MOVE;
             break;
 
         default:

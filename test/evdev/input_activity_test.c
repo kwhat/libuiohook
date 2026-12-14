@@ -79,7 +79,7 @@ ssize_t read(int fd, void *buffer, size_t size) {
     return -1;
 }
 
-int poll(struct pollfd *fds, nfds_t count, int timeout) {
+int __wrap_poll(struct pollfd *fds, nfds_t count, int timeout) {
     TEST_ASSERT(count == 1 && fds[0].fd == 42 && timeout == -1);
     if (poll_error) {
         errno = poll_error;

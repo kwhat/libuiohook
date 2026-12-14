@@ -34,6 +34,8 @@ struct mock_desktop_state {
     const char *click_time;
     const char *fallback_click_time;
     bool wayland_screens;
+    const screen_data *wayland_layout;
+    unsigned char wayland_layout_count;
     int x11_calls, wayland_calls;
 };
 

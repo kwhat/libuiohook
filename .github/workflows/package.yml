@@ -1,11 +1,12 @@
 name: Nightly Build
 on:
-  push:
-    branches:
-      - '**'
+  pull_request:
+    branches: ['1.3']
+    types: [closed]
 
 jobs:
   catalyst-arm64:
+    if: github.event.pull_request.merged == true
     runs-on: macos-latest
 
     steps:
@@ -53,6 +54,7 @@ jobs:
           overwrite: true
 
   catalyst-x86_64:
+    if: github.event.pull_request.merged == true
     runs-on: macos-latest
 
     steps:
@@ -101,6 +103,7 @@ jobs:
 
 
   macos-arm64:
+    if: github.event.pull_request.merged == true
     runs-on: macos-latest
 
     steps:
@@ -145,6 +148,7 @@ jobs:
           overwrite: true
 
   macos-x86_64:
+    if: github.event.pull_request.merged == true
     runs-on: macos-latest
 
     steps:
@@ -190,6 +194,7 @@ jobs:
 
 
   linux-arm:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -287,6 +292,7 @@ jobs:
           overwrite: true
 
   linux-arm64:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -384,6 +390,7 @@ jobs:
           overwrite: true
 
   linux-x86:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -462,6 +469,7 @@ jobs:
           overwrite: true
 
   linux-x86_64:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -519,6 +527,7 @@ jobs:
 
 
   windows-arm64:
+    if: github.event.pull_request.merged == true
     runs-on: windows-latest
 
     steps:
@@ -556,6 +565,7 @@ jobs:
           overwrite: true
 
   windows-x86:
+    if: github.event.pull_request.merged == true
     runs-on: windows-latest
 
     steps:
@@ -593,6 +603,7 @@ jobs:
           overwrite: true
 
   windows-x86_64:
+    if: github.event.pull_request.merged == true
     runs-on: windows-latest
 
     steps:
